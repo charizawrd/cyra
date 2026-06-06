@@ -1,0 +1,68 @@
+# ── Models ────────────────────────────────────────────────────────────────────
+models/
+*.gguf
+*.ggml
+*.bin
+*.ort
+
+# ── Voice & data ─────────────────────────────────────────────────────
+voice/piper.exe
+voice/whisper-cli.exe
+voice/*.dll
+voice/espeak-ng-data/
+voice/libtashkeel_model.ort
+
+voice/*.onnx
+voice/*.onnx.json
+voice/*.bin
+
+# ── Personal data ─────────────────────────────────────────────────────────────
+memory.json
+lifelog.json
+
+home/
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+.venv/
+venv/
+env/
+ENV/
+
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+.mypy_cache/
+.dmypy.json
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ── IDE / Editors ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+*.swp
+*.swo
+*.log
+
+.env
+.env.*
+secrets.py
+config_local.py

@@ -154,11 +154,11 @@ class GhostWriter:
         _notify()
 
         # Step 2: Show the captured prompt in the terminal
-        print(f"\n{C_MAG}{'━' * 50}{C_RESET}")
-        print(f"{C_MAG}  ⚡ ghost writer  {C_DIM}(Ctrl+Shift+G){C_RESET}")
+        # Erase the currently pending ">>> " prompt printed by the main thread
+        print("\r\033[2K\033[1A\033[2K", end="", flush=True)
+
         display = prompt[:120] + ('...' if len(prompt) > 120 else '')
-        print(f"{C_DIM}  ▸ \"{display}\"{C_RESET}")
-        print(f"{C_MAG}{'━' * 50}{C_RESET}")
+        print(f"{C_YELLOW}>>> {C_RESET}{display}")
 
         # Step 3: Build the system prompt with memory + tools
         from .memory import memory_to_system_prompt
@@ -187,7 +187,8 @@ class GhostWriter:
 
         ghost_history = []
         if hasattr(self, 'history') and self.history:
-            ghost_history.extend(self.history)
+            # Only append the last 10 messages (5 recent turns) to prevent context overflow
+            ghost_history.extend(self.history[-10:])
         ghost_history.append({"role": "user", "content": prompt})
 
         # Disable TTS for ghost writer — output goes to clipboard, not speaker
@@ -196,6 +197,7 @@ class GhostWriter:
 
         def dummy_speak(*args, **kwargs): pass
 
+        hk = self.hotkey.upper().replace('+', ' + ')
         clean = chat(
             llm=self.llm,
             history=ghost_history,
@@ -205,7 +207,8 @@ class GhostWriter:
             speak_func=dummy_speak,
             speak_chunk_func=dummy_speak,
             show_thoughts=self.show_thoughts,
-            system_override=system
+            system_override=system,
+            panel_title=f"Ghost writer ({hk})"
         )
 
         # Step 5: Clean the response — strip thought blocks and wrapping quotes
@@ -219,8 +222,8 @@ class GhostWriter:
                 clean = clean[1:-1]
 
         if not clean:
-            print(f"{C_YELLOW}  ✗ empty response, nothing pasted{C_RESET}")
-            print(f"\n{C_GREEN}You:{C_RESET} ", end="", flush=True)
+            print(f"{C_DIM}  ✗ empty response, nothing pasted{C_RESET}")
+            print(f"\n{C_YELLOW}>>> {C_RESET}", end="", flush=True)
             return
 
         _set_clipboard(clean)
@@ -233,11 +236,8 @@ class GhostWriter:
         time.sleep(0.1)
         keyboard.press_and_release('ctrl+v')
 
-        print(f"\n{C_GREEN}  ✓ replaced selection ({len(clean)} chars){C_RESET}")
-        print(f"{C_DIM}  tip: Ctrl+Z in the app to undo if needed{C_RESET}")
-        print(f"{C_MAG}{'━' * 50}{C_RESET}\n")
-
-        print(f"{C_GREEN}You:{C_RESET} ", end="", flush=True)
+        print(f"{C_DIM}  ✓ pasted ({len(clean)} chars) · Ctrl+Z to undo{C_RESET}")
+        print(f"\n{C_YELLOW}>>> {C_RESET}", end="", flush=True)
 
 
 # ── Windows clipboard helpers (pure ctypes, no external deps) ─────────────────

@@ -19,7 +19,7 @@ from src.memory import load_memory, save_memory, extract_facts
 from src.lifelog import load_lifelog, save_lifelog, extract_lifelogs, show_lifelog
 from src.commands import (
     make_help, show_memory, forget_memory, delete_lifelog as cmd_delete_lifelog,
-    toggle_tts, toggle_mic, toggle_voice, set_temperature, stop_tts
+    toggle_tts, toggle_mic, toggle_voice, set_temperature, stop_tts, export_chat
 )
 from src.tools import TOOLS_DISPLAY
 from src.ghost_writer import GhostWriter
@@ -34,7 +34,7 @@ def print_banner():
     print(" ██║       ╚██╔╝  ██╔══██╗██╔══██║")
     print(" ╚██████╗   ██║   ██║  ██║██║  ██║")
     print("  ╚═════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝")
-    print(f"{C_RESET}{C_DIM}  gemma-4 · 32k ctx · GPU · tools · memory · voice{C_RESET}\n")
+    print(f"{C_RESET}{C_DIM}  gemma-4 · 8k ctx · GPU · tools · memory · voice{C_RESET}\n")
     print(f"  type {C_YELLOW};help{C_RESET} for commands\n")
 
 
@@ -52,6 +52,7 @@ class AppState:
         self.stop_event = threading.Event()
         self.show_thoughts = False
         self.ghost_writer = GhostWriter()
+        self.devmode = False
 
 
 def process_command(cmd_input, state):
@@ -60,7 +61,7 @@ def process_command(cmd_input, state):
     name = cmd[0].lower()
 
     if name == ";help":
-        print(make_help(state.voice, state.ghost_writer.active))
+        print(make_help(state.voice, state.ghost_writer.active, state.devmode))
 
     elif name == ";clear":
         state.history.clear()
@@ -139,8 +140,16 @@ def process_command(cmd_input, state):
         tokens = count_tokens(state.llm, state.history)
         print(f"{C_DIM}context: {tokens} / {N_CTX} tokens{C_RESET}")
 
+    elif name == ";devmode":
+        state.devmode = not state.devmode
+        status = f"{C_GREEN}ON{C_RESET}" if state.devmode else f"{C_DIM}off{C_RESET}"
+        print(f"{C_DIM}devmode → {status}{C_RESET}")
+
     elif name == ";tools":
         print(TOOLS_DISPLAY)
+
+    elif name == ";export":
+        export_chat(state.history)
 
     elif name == ";ghost":
         if state.ghost_writer.active:
@@ -165,6 +174,8 @@ def process_command(cmd_input, state):
 
 def main():
     """Initialize everything and run the interactive chat loop."""
+    import os
+    os.system("cls" if os.name == "nt" else "clear")
     print_banner()
 
     state = AppState()
@@ -194,11 +205,11 @@ def main():
                 user_input = listen()
                 if not user_input:
                     continue
-                print(f"{C_GREEN}You (mic):{C_RESET} {user_input}")
+                print(f"\n{C_YELLOW}>>> (mic){C_RESET} {user_input}")
 
         if not state.voice.mic:
             try:
-                user_input = input(f"{C_GREEN}You:{C_RESET} ").strip()
+                user_input = input(f"\n{C_YELLOW}>>> {C_RESET}").strip()
             except (EOFError, KeyboardInterrupt):
                 print(f"\n{C_DIM}bye.{C_RESET}")
                 sys.exit(0)
@@ -219,7 +230,7 @@ def main():
 
         try:
             reply = chat(state.llm, state.history, state.facts, state.temperature,
-                         state.voice, speak, speak_chunk, state.stop_event, state.show_thoughts)
+                         state.voice, speak, speak_chunk, state.stop_event, state.show_thoughts, devmode=state.devmode)
         except KeyboardInterrupt:
             state.stop_event.set()
             clear_tts_queue()
@@ -229,6 +240,10 @@ def main():
 
         state.history.append({"role": "assistant", "content": reply})
         state.msg_count += 1
+        
+        # Keep history from growing indefinitely and crashing the 8k context window
+        if len(state.history) > 30:
+            state.history = state.history[-30:]
 
         # Auto-extract memory and life log at randomized intervals
         if state.msg_count >= state.next_extract:

@@ -6,40 +6,43 @@ voice toggles, temperature control, and life log operations.
 """
 
 from .colors import (
-    C_CYAN, C_GREEN, C_YELLOW, C_DIM, C_RESET, C_RED, C_BOLD
+    C_CYAN, C_GREEN, C_YELLOW, C_DIM, C_RESET, C_RED, C_BOLD, C_MAG
 )
 from .tools import TOOLS_DISPLAY
 
 
-def make_help(voice_state, ghost_state=False):
+def make_help(voice_state, ghost_state=False, devmode=False):
     """Build the formatted help menu string with live status indicators."""
     tts_state = f"{C_GREEN}ON{C_RESET}" if voice_state.tts else f"{C_DIM}off{C_RESET}"
     mic_state = f"{C_GREEN}ON{C_RESET}" if voice_state.mic else f"{C_DIM}off{C_RESET}"
     gw_state = f"{C_GREEN}ON{C_RESET}" if ghost_state else f"{C_DIM}off{C_RESET}"
+    dev_state = f"{C_GREEN}ON{C_RESET}" if devmode else f"{C_DIM}off{C_RESET}"
     return f"""
-{C_CYAN}╔══════════════════════════════════════════════════════╗
+{C_MAG}╔══════════════════════════════════════════════════════╗
 ║                CYRA  —  COMMANDS                     ║
 ╠══════════════════════════════════════════════════════╣
-║  ;help              show this help                   ║
-║  ;clear             clear chat history               ║
-║  ;reset             reset + reload model             ║
-║  ;save              force extract + save mem         ║
-║  ;memory            show saved memory                ║
-║  ;forget <n>        delete memory entry by #         ║
-║  ;log               show life log                    ║
-║  ;log <n>           show last n log entries          ║
-║  ;logdel <n>        delete log entry by #            ║
-║  ;thoughts          toggle thought visibility        ║
-║  ;tts               toggle TTS output  [{tts_state}{C_CYAN}]         ║
-║  ;tstop             stop TTS immediately             ║
-║  ;ghost             toggle ghost writer [{gw_state}{C_CYAN}]         ║
+║  {C_YELLOW};help{C_MAG}              show this help                   ║
+║  {C_YELLOW};clear{C_MAG}             clear chat history               ║
+║  {C_YELLOW};reset{C_MAG}             reset + reload model             ║
+║  {C_YELLOW};save{C_MAG}              force extract + save mem         ║
+║  {C_YELLOW};memory{C_MAG}            show saved memory                ║
+║  {C_YELLOW};forget <n>{C_MAG}        delete memory entry by #         ║
+║  {C_YELLOW};log{C_MAG}               show life log                    ║
+║  {C_YELLOW};log <n>{C_MAG}           show last n log entries          ║
+║  {C_YELLOW};logdel <n>{C_MAG}        delete log entry by #            ║
+║  {C_YELLOW};thoughts{C_MAG}          toggle thought visibility        ║
+║  {C_YELLOW};tts{C_MAG}               toggle TTS output  [{tts_state}{C_MAG}]         ║
+║  {C_YELLOW};tstop{C_MAG}             stop TTS immediately             ║
+║  {C_YELLOW};ghost{C_MAG}             toggle ghost writer [{gw_state}{C_MAG}]         ║
 ║                     select text + Ctrl+Shift+G       ║
-║  ;mic               toggle mic input   [{mic_state}{C_CYAN}]         ║
-║  ;voice             toggle both (full voice)         ║
-║  ;temp <n>          set temperature (0-2)            ║
-║  ;ctx               show context token count         ║
-║  ;tools             list available tools             ║
-║  ;exit              quit                             ║
+║  {C_YELLOW};mic{C_MAG}               toggle mic input   [{mic_state}{C_MAG}]         ║
+║  {C_YELLOW};voice{C_MAG}             toggle both (full voice)         ║
+║  {C_YELLOW};temp <n>{C_MAG}          set temperature (0-2)            ║
+║  {C_YELLOW};ctx{C_MAG}               show context token count         ║
+║  {C_YELLOW};devmode{C_MAG}           toggle generation stats [{dev_state}{C_MAG}]    ║
+║  {C_YELLOW};tools{C_MAG}             list available tools             ║
+║  {C_YELLOW};export{C_MAG}            export chat history to markdown  ║
+║  {C_YELLOW};exit{C_MAG}              quit                             ║
 ╚══════════════════════════════════════════════════════╝{C_RESET}"""
 
 
@@ -141,3 +144,38 @@ def set_temperature(cmd):
     except ValueError:
         print(f"{C_RED}invalid value{C_RESET}")
         return None
+
+
+def export_chat(history):
+    """Export the current session history to a markdown file in the exports/ folder."""
+    import os
+    import time
+    
+    if not history:
+        print(f"{C_DIM}no history to export{C_RESET}")
+        return
+
+    os.makedirs("exports", exist_ok=True)
+    timestamp = time.strftime("%Y-%m-%d_%H-%M-%S")
+    filepath = os.path.join("exports", f"chat_{timestamp}.md")
+    
+    try:
+        import re
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(f"# Cyra Chat Export ({time.strftime('%Y-%m-%d %H:%M:%S')})\n\n")
+            for msg in history:
+                role = "You" if msg["role"] == "user" else "Cyra"
+                content = msg["content"].strip()
+
+                def repl_think(m):
+                    thought = m.group(1).strip()
+                    return "\n".join(f"> {line}" for line in thought.split("\n")) + "\n"
+                    
+                content = re.sub(r"<think>(.*?)</think>", repl_think, content, flags=re.DOTALL)
+                
+                f.write(f"**{role}:**\n")
+                f.write(content + "\n\n")
+        from .colors import C_GREEN
+        print(f"{C_GREEN}  ✓ exported session to {filepath}{C_RESET}")
+    except Exception as e:
+        print(f"{C_RED}error exporting chat: {e}{C_RESET}")

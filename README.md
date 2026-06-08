@@ -30,7 +30,7 @@ A modular, local Gemma-4 CLI personal assistant with persistent memory, voice I/
   ```powershell
   pip install -r requirements.txt
   ```
-- [x] model downloaded → `models/gemma-4-E4B-it-Q6_K.gguf`
+- [x] model downloaded → `models/gemma-4-E4B-it-uncensored-Q4_K_M.gguf`
 - [x] mmproj downloaded → `models/mmproj-gemma-4-E4B-it-BF16.gguf`
 
 ### voice — TTS (piper)
@@ -158,6 +158,7 @@ The script will:
 | `;voice` | toggle full voice mode (speak in, hear out) |
 | `;temp <n>` | set temperature 0.0–2.0 (default 0.7) |
 | `;ctx` | show context token usage |
+| `;devmode` | toggle generation stats (tokens/sec, duration, etc.) |
 | `;tools` | list available function call tools |
 | `;exit` | quit |
 
@@ -237,7 +238,7 @@ Cyra can use these tools during conversation — they're called automatically wh
 - [ ] **image input (multimodal)** — wire up the mmproj clip model (already downloaded) so users can paste an image path and Cyra describes it. Gemma-4 supports this natively.
 - [ ] **timers & reminders** — `set_reminder` tool with background threads. "Remind me in 20 minutes to stretch." Plays TTS or prints notification when it fires.
 - [x] **ghost writer** — global hotkey (Ctrl+Shift+G) writes into any app using clipboard. ✅ Done.
-- [ ] **conversation export / chat history** — `;export` saves conversation to `home/` as markdown. `;history` to browse past sessions.
+- [x] **conversation export / chat history** — `;export` saves conversation to `exports/` as markdown. `;history` to browse past sessions. ✅ Done.
 
 ### medium priority
 - [ ] **goal tracking with session nudges** — store goals in `goals.json`, Cyra reminds you at session start: "Hey, you wanted to finish that robotics lab today."

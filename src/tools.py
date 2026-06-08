@@ -18,7 +18,7 @@ import psutil
 import os
 import subprocess
 
-from .colors import C_YELLOW, C_BLUE, C_RESET
+from .colors import C_YELLOW, C_BLUE, C_MAG, C_RESET
 from . import windows_media
 
 
@@ -157,7 +157,7 @@ TOOLS = [
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "Song or album search e.g. 'I Saw Your Face Malcolm Todd' or 'Heaven Or Hell Don Toliver'"},
-                    "get_lyrics": {"type": "boolean", "description": "Set to true if the user asks for the lyrics of the song"}
+                    "get_lyrics": {"type": "boolean", "description": "Set to true if the user asks for the lyrics of the song. IMPORTANT: If you fetch lyrics, you MUST print the full lyrics in your response. Do not summarize or provide snippets."}
                 },
                 "required": ["query"]
             }
@@ -234,23 +234,25 @@ TOOLS = [
 
 # Pretty-printed tool list shown by the ;tools command
 TOOLS_DISPLAY = f"""
-{C_BLUE}── available tools ──{C_RESET}
-  {C_YELLOW}get_time{C_RESET}        current date & time (optional timezone)
-  {C_YELLOW}get_weather{C_RESET}     weather for any city (wttr.in)
-  {C_YELLOW}web_search{C_RESET}      search the web for info
-  {C_YELLOW}wiki_search{C_RESET}     wikipedia summary
-  {C_YELLOW}music_search{C_RESET}    song/album info, release dates & lyrics
-  {C_YELLOW}calc{C_RESET}            math expression evaluator
-  {C_YELLOW}get_media{C_RESET}       current media playback info
-  {C_YELLOW}control_media{C_RESET}   control playback (play/pause/next/prev)
-  {C_YELLOW}set_volume{C_RESET}      set system volume (0-100%)
-  {C_YELLOW}get_volume{C_RESET}      get current volume level
-  {C_YELLOW}get_system_stats{C_RESET} get computer CPU/RAM/Battery stats
-  {C_YELLOW}read_url{C_RESET}        fetch text content from a web page
-  {C_YELLOW}list_home{C_RESET}       list files in your home directory
-  {C_YELLOW}read_file{C_RESET}       read text from a local file
-  {C_YELLOW}write_file{C_RESET}      write or overwrite a local file
-"""
+{C_MAG}╔══════════════════════════════════════════════════════╗
+║                CYRA  —  TOOLS                        ║
+╠══════════════════════════════════════════════════════╣
+║  {C_YELLOW}get_time{C_MAG}           current date & time (timezone)   ║
+║  {C_YELLOW}get_weather{C_MAG}        weather for any city (wttr.in)   ║
+║  {C_YELLOW}web_search{C_MAG}         search the web for info          ║
+║  {C_YELLOW}wiki_search{C_MAG}        wikipedia summary                ║
+║  {C_YELLOW}music_search{C_MAG}       song/album info, dates & lyrics  ║
+║  {C_YELLOW}calc{C_MAG}               math expression evaluator        ║
+║  {C_YELLOW}get_media{C_MAG}          current media playback info      ║
+║  {C_YELLOW}control_media{C_MAG}      control playback (play/pause)    ║
+║  {C_YELLOW}set_volume{C_MAG}         set system volume (0-100%)       ║
+║  {C_YELLOW}get_volume{C_MAG}         get current volume level         ║
+║  {C_YELLOW}get_system_stats{C_MAG}   get computer CPU/RAM/Battery     ║
+║  {C_YELLOW}read_url{C_MAG}           fetch text content from a URL    ║
+║  {C_YELLOW}list_home{C_MAG}          list files in home directory     ║
+║  {C_YELLOW}read_file{C_MAG}          read text from a local file      ║
+║  {C_YELLOW}write_file{C_MAG}         write or overwrite a local file  ║
+╚══════════════════════════════════════════════════════╝{C_RESET}"""
 
 
 # ── Tool implementations ─────────────────────────────────────────────────────

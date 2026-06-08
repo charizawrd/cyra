@@ -12,7 +12,7 @@ LLM_LOCK = threading.Lock()
 # ── Paths ──────────────────────────────────────────────────────────────────────
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_PATH = os.path.join(BASE_DIR, "models", "gemma-4-E4B-it-Q6_K.gguf")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "gemma-4-E4B-it-uncensored-Q4_K_M.gguf")
 MEMORY_FILE = os.path.join(BASE_DIR, "memory.json")
 LIFELOG_FILE = os.path.join(BASE_DIR, "lifelog.json")
 PIPER_BIN = os.path.join(BASE_DIR, "voice", "piper.exe")
@@ -22,7 +22,7 @@ WHISPER_MODEL = os.path.join(BASE_DIR, "voice", "ggml-base.en.bin")
 
 # ── Model hyperparameters ──────────────────────────────────────────────────────
 
-N_CTX = 32768          # Context window size (tokens)
+N_CTX = 8192           # Context window size (tokens)
 N_GPU_LAYERS = -1      # -1 = offload all layers to GPU
 FLASH_ATTN = False     # Use flash attention for faster inference (disabled due to thread crashes)
 N_BATCH = 512          # Prompt processing batch size (higher = faster prefill)
